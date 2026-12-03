@@ -9,6 +9,12 @@ setwd(dir)
 
 # Lectura de datos
 data <- read.csv(paste0(dir,estacion ,"_merge_comp_V02.csv"))
+data$year <- as.numeric(format(as.Date(data$date, format = "%d/%m/%Y"), "%Y"))
+#years <- sort(unique(data$year))
+data <- data[data$year != 2024,]
+data$year <- as.numeric(format(as.Date(data2$date, format = "%d/%m/%Y"), "%Y"))
+years <- sort(unique(data2$year))
+years
 
 # Fijar semilla para reproducibilidad
 set.seed(123)

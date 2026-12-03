@@ -42,13 +42,17 @@ evaluar_modelo <- function(modelo, datos_test, variable_real = "PM25",tipoModelo
 ##############################################################################
 
 ### ----- Modelo predictivo SVR espacial   -----
-estacion <- "BA"
+estacion <- "CH"
 modelo <- "1"
 # Dataset
-test_data <- read.csv(paste("D:/Josefina/Proyectos/ProyectoChile/",estacion,"/modelos/ParticionDataSet/Modelo_",modelo,"/M",modelo,"_test_",estacion,".csv",sep=""))
-train_data <- read.csv(paste("D:/Josefina/Proyectos/ProyectoChile/",estacion,"/modelos/ParticionDataSet/Modelo_",modelo,"/M",modelo,"_train_",estacion,".csv",sep=""))
+dir <- paste("D:/Josefina/Proyectos/ProyectoChile/",estacion,"/modelos/ParticionDataSet/",sep="")
+setwd(dir)
+# dataset
+# train_data <- read.csv(paste(dir,"Modelo_",modelo,"/M",modelo,"_train_",estacion,".csv",sep=""))
+# test_data <- read.csv(paste(dir,"Modelo_",modelo,"/M",modelo,"_test_",estacion,".csv",sep=""))
 
-
+train_data <- read.csv(paste(dir,"Modelo_",modelo,"_V02/M",modelo,"_train_",estacion,".csv",sep=""))
+test_data <-  read.csv(paste(dir,"Modelo_",modelo,"_V02/M",modelo,"_test_",estacion,".csv",sep=""))
 #Obtener las estaciones unicas
 stations <- unique(train_data$estacion)
 #Crear listas de indices personalizados
@@ -77,9 +81,10 @@ train_control_spatial <- trainControl(
 
 #Entrenar el modelo con validacion cruzada espacial
 modelo_svr_spatial <- train(
-  PM25 ~ AOD_055 + ndvi + BCSMASS_dia + DUSMASS_dia + #+t2m_mean
-    SO2SMASS_dia + SO4SMASS_dia +SSSMASS_dia + blh_mean + sp_mean +
-    d2m_mean  +v10_mean + u10_mean + tp_mean +  DEM+dayWeek,  
+  PM25 ~  ndvi + BCSMASS_dia + DUSMASS_dia + # AOD_055
+    SO2SMASS_dia + SO4SMASS_dia +SSSMASS_dia + blh_mean + #sp_mean +
+    d2m_mean  +t2m_mean +
+    v10_mean + u10_mean + tp_mean + DEM+ dayWeek,
   data = train_data,
   method = "svmRadial",
   trControl = train_control_spatial,
@@ -87,11 +92,11 @@ modelo_svr_spatial <- train(
   tuneLength = 5
 )
 
-
+12:12
 setwd(paste("D:/Josefina/Proyectos/Tesis/",estacion,"/modelos/",sep=""))
 getwd()
 #Guardar modelo
-save(modelo_svr_spatial, file=paste("01-SVR-CV-Esp_M",modelo,"-180625-",estacion,".RData",sep=""))
+save(modelo_svr_spatial, file=paste("01-SVR-CV-Esp_M",modelo,"-041226-",estacion,"_sAOD_V02.RData",sep=""))
 
 # Metricas globales
 resultados_SVR_cv_Espacial <- evaluar_modelo(modelo=modelo_svr_spatial, datos_test=test_data, variable_real = "PM25",tipoModelo="ET",y_test=NA)
@@ -250,12 +255,17 @@ rmse
 library(caret)
 library(ranger)
 ### ----- Modelo predictivo ET espacial   -----
-estacion <- "BA"
+estacion <- "CH"
 modelo <- "1"
-# Set de datos
-test_data <- read.csv(paste("D:/Josefina/Proyectos/ProyectoChile/",estacion,"/modelos/ParticionDataSet/Modelo_",modelo,"/M",modelo,"_test_",estacion,".csv",sep=""))
-train_data <- read.csv(paste("D:/Josefina/Proyectos/ProyectoChile/",estacion,"/modelos/ParticionDataSet/Modelo_",modelo,"/M",modelo,"_train_",estacion,".csv",sep=""))
-set.seed(123)
+dir <- paste("D:/Josefina/Proyectos/ProyectoChile/",estacion,"/modelos/ParticionDataSet/",sep="")
+setwd(dir)
+# dataset
+# train_data <- read.csv(paste(dir,"Modelo_",modelo,"/M",modelo,"_train_",estacion,".csv",sep=""))
+# test_data <- read.csv(paste(dir,"Modelo_",modelo,"/M",modelo,"_test_",estacion,".csv",sep=""))
+
+train_data <- read.csv(paste(dir,"Modelo_",modelo,"_V02/M",modelo,"_train_",estacion,".csv",sep=""))
+test_data <-  read.csv(paste(dir,"Modelo_",modelo,"_V02/M",modelo,"_test_",estacion,".csv",sep=""))
+
 
 #Estaciones unicas
 stations <- unique(train_data$estacion)
@@ -285,9 +295,10 @@ train_control_spatial <- trainControl(
 
 #Entrenar el modelo Extra Trees (ranger con splitrule = "extratrees")
 modelo_et_spatial <- train(
-  PM25 ~ AOD_055 + ndvi + BCSMASS_dia + DUSMASS_dia + # +t2m_mean 
-    SO2SMASS_dia + SO4SMASS_dia +SSSMASS_dia + blh_mean + sp_mean +
-    d2m_mean  +v10_mean + u10_mean + tp_mean +  DEM+dayWeek,
+  PM25 ~  ndvi + BCSMASS_dia + DUSMASS_dia + # AOD_055
+    SO2SMASS_dia + SO4SMASS_dia +SSSMASS_dia + blh_mean + #sp_mean +
+    d2m_mean  +t2m_mean +
+    v10_mean + u10_mean + tp_mean + DEM+ dayWeek,
   data = train_data,
   method = "ranger",
   trControl = train_control_spatial,
@@ -305,8 +316,7 @@ getwd()
 
 
 #Guardar modelo
-save(modelo_et_spatial, file=paste("01-ET-CV-Esp_M",modelo,"-180625-",estacion,".RData",sep=""))
-
+save(modelo_et_spatial, file=paste("01-ET-CV-Esp_M",modelo,"-041226-",estacion,"_sAOD_V02.RData",sep=""))
 # Metricas globales
 resultados_ET_cv_Espacial <- evaluar_modelo(modelo=modelo_et_spatial, datos_test=test_data, variable_real = "PM25",tipoModelo="ET",y_test=NA)
 
@@ -408,12 +418,17 @@ rmse
 ##############################################################################
 
 ### ----- Modelo predictivo RF espacial   -----
-estacion <- "BA"
+estacion <- "CH"
 modelo <- "1"
 
-#Set de datos
-test_data <- read.csv(paste("D:/Josefina/Proyectos/ProyectoChile/",estacion,"/modelos/ParticionDataSet/Modelo_",modelo,"/M",modelo,"_test_",estacion,".csv",sep=""))
-train_data <- read.csv(paste("D:/Josefina/Proyectos/ProyectoChile/",estacion,"/modelos/ParticionDataSet/Modelo_",modelo,"/M",modelo,"_train_",estacion,".csv",sep=""))
+dir <- paste("D:/Josefina/Proyectos/ProyectoChile/",estacion,"/modelos/ParticionDataSet/",sep="")
+setwd(dir)
+# dataset
+# train_data <- read.csv(paste(dir,"Modelo_",modelo,"/M",modelo,"_train_",estacion,".csv",sep=""))
+# test_data <- read.csv(paste(dir,"Modelo_",modelo,"/M",modelo,"_test_",estacion,".csv",sep=""))
+
+train_data <- read.csv(paste(dir,"Modelo_",modelo,"_V02/M",modelo,"_train_",estacion,".csv",sep=""))
+test_data <-  read.csv(paste(dir,"Modelo_",modelo,"_V02/M",modelo,"_test_",estacion,".csv",sep=""))
 
 # Estaciones
 stations <- unique(train_data$estacion)
@@ -443,9 +458,10 @@ train_control_spatial <- trainControl(
 )
 # Modelo
 rf_spatial_model <- train(
-  PM25 ~ AOD_055 + ndvi + BCSMASS_dia + DUSMASS_dia + #+t2m_mean 
-    SO2SMASS_dia + SO4SMASS_dia +SSSMASS_dia + blh_mean + sp_mean +
-    d2m_mean   +v10_mean + u10_mean + tp_mean +  DEM+dayWeek,
+  PM25 ~  ndvi + BCSMASS_dia + DUSMASS_dia + # AOD_055
+    SO2SMASS_dia + SO4SMASS_dia +SSSMASS_dia + blh_mean + #sp_mean +
+    d2m_mean  +t2m_mean +
+    v10_mean + u10_mean + tp_mean + DEM+ dayWeek,
   data = train_data,
   method = "rf",
   trControl = train_control_spatial,
@@ -457,7 +473,8 @@ rf_spatial_model <- train(
 
 setwd(paste("D:/Josefina/Proyectos/Tesis/",estacion,"/modelos/",sep=""))
 getwd()
-save(rf_spatial_model, file=paste("01-RF-CV-Esp_M",modelo,"-180625-",estacion,".RData",sep=""))
+save(rf_spatial_model, file=paste("01-RF-CV-Esp_M",modelo,"-041226-",estacion,"_sAOD_V02.RData",sep=""))
+
 
 
 # Metricas globales
@@ -581,20 +598,26 @@ library(Metrics)       # rmse, mae, etc.
 library(dplyr)
 
 
-estacion <- "BA"
+estacion <- "CH"
 modelo <- "1"
 #Data modelo 1
-test_data <- read.csv(paste("D:/Josefina/Proyectos/ProyectoChile/",estacion,"/modelos/ParticionDataSet/Modelo_",modelo,"/M",modelo,"_test_",estacion,".csv",sep=""))
-train_data <- read.csv(paste("D:/Josefina/Proyectos/ProyectoChile/",estacion,"/modelos/ParticionDataSet/Modelo_",modelo,"/M",modelo,"_train_",estacion,".csv",sep=""))
+dir <- paste("D:/Josefina/Proyectos/ProyectoChile/",estacion,"/modelos/ParticionDataSet/",sep="")
+setwd(dir)
+# dataset
+# train_data <- read.csv(paste(dir,"Modelo_",modelo,"/M",modelo,"_train_",estacion,".csv",sep=""))
+# test_data <- read.csv(paste(dir,"Modelo_",modelo,"/M",modelo,"_test_",estacion,".csv",sep=""))
+
+train_data <- read.csv(paste(dir,"Modelo_",modelo,"_V02/M",modelo,"_train_",estacion,".csv",sep=""))
+test_data <-  read.csv(paste(dir,"Modelo_",modelo,"_V02/M",modelo,"_test_",estacion,".csv",sep=""))
 
 # Estaciones
 stations <- unique(train_data$estacion)
 
 # Formula y seleccion de columnas
-vars <- c("AOD_055",
+vars <- c(#"AOD_055",
           "ndvi", "BCSMASS_dia","DUSMASS_dia", #"DUSMASS25_dia" "t2m_mean",
           "SO2SMASS_dia", "SO4SMASS_dia", "SSSMASS_dia", "blh_mean", 
-          "d2m_mean","v10_mean", "sp_mean", 
+          "d2m_mean","t2m_mean", "v10_mean", 
           "u10_mean", "tp_mean", "DEM",
           "dayWeek")
 target <- "PM25"
@@ -613,17 +636,17 @@ for (test_station in stations) {
   dtest <- xgb.DMatrix(data = as.matrix(test_fold[, vars]), label = test_fold[[target]])
   
   # Entrenar modelo XGBoost
-  xgb_model <- xgboost(
+  xgb_model <- xgb.train(
+    params = list(
+      objective = "reg:squarederror",
+      eta = 0.1,
+      max_depth = 6,
+      subsample = 0.8,
+      colsample_bytree = 0.8
+    ),
     data = dtrain,
-    objective = "reg:squarederror",
     nrounds = 100,
-    eta = 0.1,
-    max_depth = 6,
-    subsample = 0.8,
-    colsample_bytree = 0.8,
-    #nfold = 10,
-    #verbose = 0
-    verbose = TRUE 
+    verbose = 1
   )
   
   # Predicciones test
@@ -660,7 +683,7 @@ cat("max pred test:", round(max(predicciones$pred), 3), "\n")
 #Guardar modelo
 setwd(paste("D:/Josefina/Proyectos/Tesis/",estacion,"/modelos/",sep=""))
 getwd()
-save(xgb_model, file=paste("01-XGB-CV-Esp_M",modelo,"-180625-",estacion,".RData",sep=""))
+save(xgb_model, file=paste("01-XGB-CV-Esp_M",modelo,"-041226-",estacion,"_sAOD_V02.RData",sep=""))
 
 ###############################
 ###############################

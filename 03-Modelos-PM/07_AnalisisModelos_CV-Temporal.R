@@ -1,3 +1,5 @@
+
+
 # Objetivo ----
 #Contruccion de modelos Predictivos de PM2.5 con CV temporal
 
@@ -39,16 +41,20 @@ evaluar_modelo <- function(modelo, datos_test, variable_real = "PM25",tipoModelo
 }
 
 ### Modelo predictivo SVR  temporal ----
-estacion <- "MD"
+estacion <- "CH"
 modelo <- "1"
+dir <- paste0("D:/Josefina/Proyectos/ProyectoChile/", estacion, "/modelos/ParticionDataSet/")
 #Data 
-test_data <- read.csv(paste("D:/Josefina/Proyectos/ProyectoChile/",estacion,"/modelos/ParticionDataSet/Modelo_",modelo,"/M",modelo,"_test_",estacion,".csv",sep=""))
-train_data <- read.csv(paste("D:/Josefina/Proyectos/ProyectoChile/",estacion,"/modelos/ParticionDataSet/Modelo_",modelo,"/M",modelo,"_train_",estacion,".csv",sep=""))
-train_data$year <- as.numeric(format(as.Date(train_data$date), "%Y"))
+# test_data <- read.csv(paste("D:/Josefina/Proyectos/ProyectoChile/",estacion,"/modelos/ParticionDataSet/Modelo_",modelo,"/M",modelo,"_test_",estacion,".csv",sep=""))
+# train_data <- read.csv(paste("D:/Josefina/Proyectos/ProyectoChile/",estacion,"/modelos/ParticionDataSet/Modelo_",modelo,"/M",modelo,"_train_",estacion,".csv",sep=""))
 
+# Lectura de datasets
+train_data <- read.csv( paste0(dir, "Modelo_", modelo, "_V02/M", modelo,"_train_", estacion, ".csv"))
+test_data <- read.csv(paste0(dir, "Modelo_", modelo, "_V02/M", modelo,"_test_", estacion, ".csv"))
+train_data$year <- as.numeric(format(as.Date(train_data$date, format = "%d/%m/%Y"), "%Y"))
 #Extraer años
 years <- sort(unique(train_data$year))
-
+years
 index_list <- list()
 indexOut_list <- list()
 # Recorrer todos los años disponibles (2015-2023)
@@ -72,13 +78,15 @@ train_control_temporal <- trainControl(
   allowParallel = TRUE
 )
 
+
 #Entrenamiento modelo
 set.seed(123)
 modelo_cv_svr_temporal <- train(
   PM25 ~ #AOD_055 + 
-    ndvi + BCSMASS_dia + DUSMASS_dia + t2m_mean+ 
-    SO2SMASS_dia + SO4SMASS_dia +SSSMASS_dia + blh_mean + sp_mean +
-    d2m_mean +v10_mean + u10_mean + tp_mean +DEM+   dayWeek,
+    ndvi + BCSMASS_dia + DUSMASS_dia + # 
+    SO2SMASS_dia + SO4SMASS_dia +SSSMASS_dia + blh_mean + #sp_mean +
+    d2m_mean  +t2m_mean +
+    v10_mean + u10_mean + tp_mean + DEM+ dayWeek,
   data = train_data,
   method = "svmRadial",
   trControl = train_control_temporal,
@@ -89,7 +97,11 @@ print(estacion)
 #Guardar modelo
 setwd(paste("D:/Josefina/Proyectos/Tesis/",estacion,"/modelos/",sep=""))
 getwd()
-save(modelo_cv_svr_temporal, file=paste("01-SVR-CV-Temp_M",modelo,"-160626-sAOD_",estacion,".RData",sep=""))
+save(modelo_cv_svr_temporal, file=paste("01-SVR-CV-Temp_M",modelo,"-07122026_",estacion,"_sAOD_V02.RData",sep=""))
+08:27
+
+
+
 
 # Metricas
 resultados_svr_cv_Temporal <- evaluar_modelo(modelo=modelo_cv_svr_temporal, datos_test=test_data, variable_real = "PM25",tipoModelo="SVR",y_test=NA)
@@ -149,25 +161,19 @@ SVR_temporal<-ggplot(df_metricas, aes(x = year)) +
 
 SVR_temporal
 
-
+############################################################################################
 ## Modelo predictivo ET  temporal ----
-estacion <- "BA"
+estacion <- "CH"
 modelo <- "1"
-
+dir <- paste0("D:/Josefina/Proyectos/ProyectoChile/", estacion, "/modelos/ParticionDataSet/")
 #datos
-train_data <- read.csv(paste("D:/Josefina/Proyectos/ProyectoChile/", estacion,
-                             "/modelos/ParticionDataSet/Modelo_", modelo,
-                             "/M", modelo, "_train_", estacion, ".csv", sep=""))
-
-test_data <- read.csv(paste("D:/Josefina/Proyectos/ProyectoChile/", estacion,
-                            "/modelos/ParticionDataSet/Modelo_", modelo,
-                            "/M", modelo, "_test_", estacion, ".csv", sep=""))
-
-
-train_data$year <- as.numeric(format(as.Date(train_data$date), "%Y"))
-
-# Años unicos
+train_data <- read.csv( paste0(dir, "Modelo_", modelo, "_V02/M", modelo,"_train_", estacion, ".csv"))
+test_data <- read.csv(paste0(dir, "Modelo_", modelo, "_V02/M", modelo,"_test_", estacion, ".csv"))
+train_data$year <- as.numeric(format(as.Date(train_data$date, format = "%d/%m/%Y"), "%Y"))
+#Extraer años
 years <- sort(unique(train_data$year))
+years
+
 
 # Indices para generar el Leave-One-Year-Out
 index_list <- list()
@@ -196,10 +202,11 @@ train_control_temporal <- trainControl(
 
 # Entrenamiento
 modelo_et_temporal <- train(
-  PM25 ~ AOD_055 + ndvi + BCSMASS_dia + DUSMASS_dia + 
-    SO2SMASS_dia + SO4SMASS_dia +SSSMASS_dia + blh_mean + sp_mean + #t2m_mean
-      DEM+
-    d2m_mean   +v10_mean + u10_mean + tp_mean + dayWeek,
+  PM25 ~ #AOD_055 + 
+    ndvi + BCSMASS_dia + DUSMASS_dia + # 
+    SO2SMASS_dia + SO4SMASS_dia +SSSMASS_dia + blh_mean + #sp_mean +
+    d2m_mean  +t2m_mean +
+    v10_mean + u10_mean + tp_mean + DEM+ dayWeek,
   data = train_data,
   method = "ranger",
   trControl = train_control_temporal,
@@ -214,7 +221,7 @@ modelo_et_temporal <- train(
 
 #Guardar modelo
 getwd()
-save(modelo_et_temporal, file=paste("01-ET-CV-Temp_M",modelo,"-180625-",estacion,".RData",sep=""))
+save(modelo_et_temporal, file=paste("01-ET-CV-Temp_M",modelo,"-07122026_",estacion,"_sAOD_V02.RData",sep=""))
 
 # Metricas globales
 resultados_ET_cv_Temporal <- evaluar_modelo(modelo=modelo_et_temporal, datos_test=test_data, variable_real = "PM25",tipoModelo="ET",y_test=NA)
@@ -270,17 +277,19 @@ ET_temporal<-ggplot(df_metricas, aes(x = year)) +
   )
 ET_temporal
 
-
+###########################################################################
 ## Modelo predictivo RF temporal ----
-estacion <- "MX"
+estacion <- "CH"
 modelo <- "1"
+dir <- paste0("D:/Josefina/Proyectos/ProyectoChile/", estacion, "/modelos/ParticionDataSet/")
 #Data
-test_data <- read.csv(paste("D:/Josefina/Proyectos/ProyectoChile/",estacion,"/modelos/ParticionDataSet/Modelo_",modelo,"/M",modelo,"_test_",estacion,".csv",sep=""))
-train_data <- read.csv(paste("D:/Josefina/Proyectos/ProyectoChile/",estacion,"/modelos/ParticionDataSet/Modelo_",modelo,"/M",modelo,"_train_",estacion,".csv",sep=""))
-train_data$year <- as.numeric(format(as.Date(train_data$date), "%Y"))
-
-# Extraer los años
+train_data <- read.csv( paste0(dir, "Modelo_", modelo, "_V02/M", modelo,"_train_", estacion, ".csv"))
+test_data <- read.csv(paste0(dir, "Modelo_", modelo, "_V02/M", modelo,"_test_", estacion, ".csv"))
+train_data$year <- as.numeric(format(as.Date(train_data$date, format = "%d/%m/%Y"), "%Y"))
+#Extraer años
 years <- sort(unique(train_data$year))
+years
+
 
 # Crear indices para Leave-One-Year-Out
 index_list <- list()
@@ -309,10 +318,11 @@ train_control_temporal <- trainControl(
 
 # Entrenar modelo con CV temporal
 rf_temporal_model <- train(
-  PM25 ~ AOD_055 + ndvi + BCSMASS_dia + DUSMASS_dia + t2m_mean +
-    DEM+
+  PM25 ~ #AOD_055 +
+    ndvi + BCSMASS_dia + DUSMASS_dia + # 
     SO2SMASS_dia + SO4SMASS_dia +SSSMASS_dia + blh_mean + #sp_mean +
-    d2m_mean   +v10_mean + u10_mean + tp_mean + dayWeek,
+    d2m_mean  +t2m_mean +
+    v10_mean + u10_mean + tp_mean + DEM+ dayWeek,
   data = train_data,
   method = "rf",
   trControl = train_control_temporal,
@@ -320,15 +330,13 @@ rf_temporal_model <- train(
   importance = TRUE
 )
 
-
+13:47
 #Guardar
 setwd(paste("D:/Josefina/Proyectos/Tesis/",estacion,"/modelos/",sep=""))
 getwd()
-save(rf_temporal_model, file=paste("01-RF-CV-Temp_M",modelo,"-180625-",estacion,".RData",sep=""))
-# Cargar modelos
-load(file=paste("01-RF-CV-Temp_M",modelo,"-180625-",estacion,".RData",sep=""))
-load(file=paste("01-RF-CV-Temp_M",modelo,"-270525-",estacion,".RData",sep=""))
-load(file=paste("01-RF-CV-Temp_M",modelo,"-290525-",estacion,".RData",sep=""))
+save(rf_temporal_model, file=paste("01-RF-CV-Temp_M",modelo,"-07122026_",estacion,"_sAOD_V02.RData",sep=""))
+
+
 
 # Metricas globales
 resultados_RF_cv_Temporal <- evaluar_modelo(modelo=rf_temporal_model, datos_test=test_data, variable_real = "PM25",tipoModelo="SVR",y_test=NA)
@@ -383,20 +391,25 @@ ET_temporal<-ggplot(df_metricas, aes(x = year)) +
   )
 ET_temporal
 
-
+################################################################################
 ## Modelo predictivo XGB  temporal ----
+
 estacion <- "CH"
 modelo <- "1"
-#Data modelo
-test_data <- read.csv(paste("D:/Josefina/Proyectos/ProyectoChile/",estacion,"/modelos/ParticionDataSet/Modelo_",modelo,"/M",modelo,"_test_",estacion,".csv",sep=""))
-train_data <- read.csv(paste("D:/Josefina/Proyectos/ProyectoChile/",estacion,"/modelos/ParticionDataSet/Modelo_",modelo,"/M",modelo,"_train_",estacion,".csv",sep=""))
-train_data$year <- as.numeric(format(as.Date(train_data$date), "%Y"))
+dir <- paste0("D:/Josefina/Proyectos/ProyectoChile/", estacion, "/modelos/ParticionDataSet/")
+train_data <- read.csv( paste0(dir, "Modelo_", modelo, "_V02/M", modelo,"_train_", estacion, ".csv"))
+test_data <- read.csv(paste0(dir, "Modelo_", modelo, "_V02/M", modelo,"_test_", estacion, ".csv"))
+train_data$year <- as.numeric(format(as.Date(train_data$date, format = "%d/%m/%Y"), "%Y"))
+#Extraer años
+year <- sort(unique(train_data$year))
+year
+
 #Variable
-vars <- c("AOD_055",
-          "ndvi", "BCSMASS_dia","DUSMASS_dia", #"DUSMASS25_dia" "sp_mean",
+vars <- c(#"AOD_055",
+          "ndvi", "BCSMASS_dia","DUSMASS_dia", #"sp_mean",
           "SO2SMASS_dia", "SO4SMASS_dia", "SSSMASS_dia", "blh_mean", 
-          "d2m_mean","v10_mean", "t2m_mean", 
-          "u10_mean",  "tp_mean", "DEM",
+          "d2m_mean", "t2m_mean", 
+          "v10_mean","u10_mean",  "tp_mean", "DEM",
           "dayWeek")
 target <- "PM25"
 
@@ -406,33 +419,94 @@ pred_entrenamiento <- data.frame()
 anios <- sort(unique(train_data$year))
 
 # El procesamiento es diferente a los modelos anteriores
+# for (test_year in anios) {
+#   cat("Procesando a?o:", test_year, "\n")
+#   # Generacion del fold de entrenamiento/testeo
+#   train_fold <- train_data %>% filter(year != test_year)
+#   test_fold <- train_data %>% filter(year == test_year)
+#   # Matriz necesaria par xgb a diferencia de los anteriores
+#   dtrain <- xgb.DMatrix(data = as.matrix(train_fold[, vars]), label = train_fold[[target]])
+#   dtest <- xgb.DMatrix(data = as.matrix(test_fold[, vars]), label = test_fold[[target]])
+#   # Modelo
+#   xgb_model <- xgboost(
+#     data = dtrain,
+#     objective = "reg:squarederror",
+#     nrounds = 100,
+#     eta = 0.1,
+#     max_depth = 6,
+#     subsample = 0.8,
+#     colsample_bytree = 0.8,
+#     verbose = 0
+#   )
+#   
+#   # Predicciones para testeo
+#   preds_test <- predict(xgb_model, dtest)
+#   predicciones <- rbind(predicciones, data.frame(obs = test_fold[[target]], pred = preds_test, year = test_fold$year))
+#   # Predicciones para entrenamiento
+#   preds_train <- predict(xgb_model, dtrain)
+#   pred_entrenamiento <- rbind(pred_entrenamiento, data.frame(obs = train_fold[[target]], pred = preds_train,year=test_year))
+# }
+
 for (test_year in anios) {
-  cat("Procesando a?o:", test_year, "\n")
-  # Generacion del fold de entrenamiento/testeo
+  
+  cat("Procesando año:", test_year, "\n")
+  
+  # Generación del fold de entrenamiento/testeo
   train_fold <- train_data %>% filter(year != test_year)
-  test_fold <- train_data %>% filter(year == test_year)
-  # Matriz necesaria par xgb a diferencia de los anteriores
-  dtrain <- xgb.DMatrix(data = as.matrix(train_fold[, vars]), label = train_fold[[target]])
-  dtest <- xgb.DMatrix(data = as.matrix(test_fold[, vars]), label = test_fold[[target]])
+  test_fold  <- train_data %>% filter(year == test_year)
+  
+  # Matrices para XGBoost
+  dtrain <- xgb.DMatrix(
+    data = as.matrix(train_fold[, vars]),
+    label = train_fold[[target]]
+  )
+  
+  dtest <- xgb.DMatrix(
+    data = as.matrix(test_fold[, vars]),
+    label = test_fold[[target]]
+  )
+  
   # Modelo
-  xgb_model <- xgboost(
+  xgb_model <- xgb.train(
+    params = list(
+      objective = "reg:squarederror",
+      eta = 0.1,
+      max_depth = 6,
+      subsample = 0.8,
+      colsample_bytree = 0.8
+    ),
     data = dtrain,
-    objective = "reg:squarederror",
     nrounds = 100,
-    eta = 0.1,
-    max_depth = 6,
-    subsample = 0.8,
-    colsample_bytree = 0.8,
     verbose = 0
   )
   
   # Predicciones para testeo
   preds_test <- predict(xgb_model, dtest)
-  predicciones <- rbind(predicciones, data.frame(obs = test_fold[[target]], pred = preds_test, year = test_fold$year))
+  
+  predicciones <- rbind(
+    predicciones,
+    data.frame(
+      obs = test_fold[[target]],
+      pred = preds_test,
+      year = test_fold$year
+    )
+  )
+  
   # Predicciones para entrenamiento
   preds_train <- predict(xgb_model, dtrain)
-  pred_entrenamiento <- rbind(pred_entrenamiento, data.frame(obs = train_fold[[target]], pred = preds_train,year=test_year))
+  
+  pred_entrenamiento <- rbind(
+    pred_entrenamiento,
+    data.frame(
+      obs = train_fold[[target]],
+      pred = preds_train,
+      year = test_year
+    )
+  )
 }
+
+
+
 
 # Metricas de evaluacion
 eval_metrics <- function(obs, pred) {
@@ -483,23 +557,42 @@ print(round(metrics_test, 2))
 e<- rbind(round(metrics_train,2),round(metrics_test,2))
 
 # Guardar modelo final entrenado con todo el train_data
+# dtrain_final <- xgb.DMatrix(data = as.matrix(train_data[, vars]), label = train_data[[target]])
+# # Modelo final
+# modelo_xgb_final <- xgboost(
+#   data = dtrain_final,
+#   objective = "reg:squarederror",
+#   nrounds = 100,
+#   eta = 0.1,
+#   max_depth = 6,
+#   subsample = 0.8,
+#   colsample_bytree = 0.8,
+#   verbose = 0
+# )
+
 dtrain_final <- xgb.DMatrix(data = as.matrix(train_data[, vars]), label = train_data[[target]])
 # Modelo final
-modelo_xgb_final <- xgboost(
+modelo_xgb_final <- xgb.train(
+  params = list(
+    objective = "reg:squarederror",
+    eta = 0.1,
+    max_depth = 6,
+    subsample = 0.8,
+    colsample_bytree = 0.8
+  ),
   data = dtrain_final,
-  objective = "reg:squarederror",
   nrounds = 100,
-  eta = 0.1,
-  max_depth = 6,
-  subsample = 0.8,
-  colsample_bytree = 0.8,
   verbose = 0
 )
+
 
 #Guardar
 setwd(paste("D:/Josefina/Proyectos/Tesis/",estacion,"/modelos/",sep=""))
 getwd()
-save(modelo_xgb_final, file = paste0("01-XGB-CV-Temp_M", modelo, "-180625-", estacion, ".RData"))
+save(modelo_xgb_final, file = paste0("01-XGB-CV-Temp_M", modelo, "-07122026_", estacion, "_sAOD_V02.RData"))
+
+
+
 # Cargar
 load(paste("01-ET-CV-Esp_M",modelo,"-180625-",estacion,".RData",sep=""))
 load(paste("D:/Josefina/Proyectos/Tesis/CH/modelos/01-XGB-CV-Temp_M1-180625-CH.RData",sep=""))
