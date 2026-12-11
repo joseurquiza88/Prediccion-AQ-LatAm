@@ -1,5 +1,47 @@
 
 
+
+
+# Objetivo ----
+#Contruccion de modelos Predictivos de PM2.5 con CV temporal
+
+# Algunas librerias
+library(caret)
+library(ranger)
+#Funcion para evaluar el desempeño de los modelos
+evaluar_modelo <- function(modelo, datos_test, variable_real = "PM25",tipoModelo,y_test) {
+  predicciones <- predict(modelo, newdata = datos_test)
+  
+  
+  if(tipoModelo=="XGB"){
+    valores_reales <- y_test
+  }
+  else{
+    valores_reales <- datos_test[[variable_real]]
+  }
+  # Extraer los valores reales de la variable objetivo
+  
+  df <- data.frame(predicciones=predicciones, valores_reales=valores_reales)
+  df <- df[df$predicciones>0,]
+  # Calcular metricas
+  r2 <- cor(df$predicciones, df$valores_reales)^2
+  pearson <- cor(df$valores_reales, df$predicciones, method = "pearson")
+  rmse <- sqrt(mean((df$predicciones - df$valores_reales)^2))
+  bias <- mean(df$predicciones - df$valores_reales)
+  
+  # Resultados
+  resultados <- data.frame(
+    R2 = round(r2, 5),
+    Pearson = round(pearson, 3),
+    RMSE = round(rmse, 3),
+    Bias = round(bias, 3),
+    Min_Pred = round(min(df$predicciones), 3),
+    Max_Pred = round(max(df$predicciones), 3)
+  )
+  
+  return(resultados)
+}
+
 # Objetivo ----
 #Contruccion de modelos Predictivos de PM2.5 con CV temporal
 
@@ -100,9 +142,7 @@ getwd()
 save(modelo_cv_svr_temporal, file=paste("01-SVR-CV-Temp_M",modelo,"-07122026_",estacion,"_sAOD_V02.RData",sep=""))
 08:27
 
-
-
-
+load(paste("D:/Josefina/Proyectos/Tesis/CH/modelos/01-SVR-CV-Temp_M1-07122026_CH_sAOD_V02.RData",sep=""))
 # Metricas
 resultados_svr_cv_Temporal <- evaluar_modelo(modelo=modelo_cv_svr_temporal, datos_test=test_data, variable_real = "PM25",tipoModelo="SVR",y_test=NA)
 print(estacion)
